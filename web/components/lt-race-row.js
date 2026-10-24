@@ -127,8 +127,18 @@ export default class RaceRowElement extends HTMLElement {
    }
 
    _country(value) {
+      let buffer = [];
+      if(this.getAttribute("rider_name")) {
+         buffer.push(this.getAttribute("rider_name"));
+      }
+      if(this.getAttribute("rider_surname")) {
+         buffer.push(this.getAttribute("rider_surname"));
+      }
+      if(value) {
+         buffer.push('(' + value + ')');
+      }
       let element = this.$(".name_container");
-      element.title = value;
+      element.title = buffer.join(' ');
    }
 
    buildTitle() {

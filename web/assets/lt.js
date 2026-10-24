@@ -12,13 +12,32 @@ id = id ? id : config.defaultId;
 let lastUpdate = 0;
 
 polster();
+let content = document.querySelector("#content");
+let modal = document.querySelector("#no-current-session");
+let polPeriods = [config.updatePeriod, config.updatePeriod * 20];
+let polPeriodIndex = 0;
 
 async function polster() {
-   setTimeout(polster, config.updatePeriod);
+   let data = {};
+   try {
+      let response = await fetch(config.dataUrl + id);
+      if (!response.ok) {
+         modal.showModal();
+         content.style.display = "none";
+         polPeriodIndex = 1;
+      } else {
+         modal.close();
+         content.style.display = "block";
+         polPeriodIndex = 0;
+         data = await response.json();
+      }
+   } catch (e) {
+      modal.showModal();
+      content.style.display = "none";
+      polPeriodIndex = 1;
+   }
 
-   let response = await fetch(config.dataUrl + id);
-   let data = await response.json();
-
+   setTimeout(polster, polPeriods[polPeriodIndex]);
    let head = data.head;
    let riders = data.rider;
    Object.values(riders).forEach((rider) => {
@@ -39,7 +58,7 @@ async function polster() {
 
       let session = document.querySelector("lt-session");
       session.data = data;
-   
+
       let themeToggleElement = document.querySelector("lt-theme-toggle");
       themeToggleElement.addEventListener("theme", (ev) => {
          let clazz = ev.detail;

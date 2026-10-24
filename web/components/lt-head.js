@@ -33,7 +33,7 @@ h4 {
    <h1 id="event_tv_name"></h1>
    <h2 id="circuit_name"></h2>
    <h3><span id="category"></span><span id="session_name"></span></h3>
-   <h4>Duration: <span class="duration"></span>&nbsp;
+   <h4>
       <span id="session_status_id"></span> 
       <span class="date">Last update: <span id="date_formated"></span></span>
    </h4>
@@ -71,7 +71,7 @@ export default class HeadElement extends HTMLElement {
    }
    
    _num_laps(value) {
-      this.$(".duration").innerHTML = value;
+      //this.$(".duration").innerHTML = value;
       this.combinedStatus();
    }
 
@@ -94,13 +94,14 @@ export default class HeadElement extends HTMLElement {
          default: // Otherwise if remaining > 0 show time else show checkered flag
             let remaining = +this.getAttribute("remaining");
             let duration = this.getAttribute("duration");
+            let numLaps = this.getAttribute("num_laps");
             if(duration) {
                if(remaining) {
                   const template = document.createElement('template');
                   if(+duration)
-                     template.innerHTML = `${minutes(remaining)} laps of ${duration} remaining`;
+                     template.innerHTML = `${minutes(remaining)} of ${duration/600000}m remaining`;
                   else
-                     template.innerHTML = `(${minutes(remaining)} remaining)`;
+                     template.innerHTML = `${remaining} of ${numLaps} laps remaining`;
                   target.appendChild(template.content.cloneNode(true));
                } else {
                   target.appendChild(checkered.content.cloneNode(true));
@@ -121,11 +122,14 @@ export default class HeadElement extends HTMLElement {
 
 customElements.define('lt-head', HeadElement);
 
-
+function milliToMinutes(milliseconds) {
+   let seconds = Math.floor(milliseconds / 1000);
+   return minutes(seconds);
+}
 
 function minutes(seconds) {
    if(+seconds < 60) {
-      return seconds;
+      return seconds + "s";
    }
-   return Math.floor(seconds/ 60) + ":" + (seconds % 60 > 9?"":"0") + seconds % 60;
+   return Math.floor(seconds/ 60) + "m " + (seconds % 60 > 9?"":"0") + seconds % 60 + "s";
 }

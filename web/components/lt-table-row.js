@@ -79,7 +79,7 @@ template.innerHTML = `
 
 export default class TableRowElement extends HTMLElement {
    static get observedAttributes() { return ['position', 'rider_number', 'rider_name', 'country', 'rider_surname', 
-      'num_lap', 'on_pit', 'number', 'lap_time', 'gap_first', 'gap_prev', 'last_lap_time', 'last_lap', 
+      'country', 'team_name', 'bike_name', 'num_lap', 'on_pit', 'number', 'lap_time', 'gap_first', 'gap_prev', 'last_lap_time', 'last_lap', 
       'status_name', 'color', 'text_color']; }
 
    $(selector) {
@@ -126,8 +126,22 @@ export default class TableRowElement extends HTMLElement {
    }
    
    _country(value) {
+      this.riderInfo();
+   }
+
+   riderInfo() {
+      let buffer = [];
+      if(this.getAttribute("rider_name")) {
+         buffer.push(this.getAttribute("rider_name"));
+      }
+      if(this.getAttribute("rider_surname")) {
+         buffer.push(this.getAttribute("rider_surname"));
+      }
+      if(this.getAttribute("country")) {
+         buffer.push('(' + this.getAttribute("country") + ')');
+      }
       let element = this.$(".name_container");
-      element.title = value;
+      element.title = buffer.join(' ');
    }
 
    buildTitle() {
@@ -154,7 +168,6 @@ export default class TableRowElement extends HTMLElement {
       }
    }
 
-
    _position(value) {
       this.setStatus(value, this.getAttribute("status_name"));
    }
@@ -171,6 +184,9 @@ export default class TableRowElement extends HTMLElement {
       this.$(".rider_number").style.color = "#" + value;
    }
 
+
+
+
    setStatus(position, statusName) {
       this.$(".position").innerHTML = statusName == 'NC' ? 'NC' : position;
    }
@@ -183,7 +199,6 @@ export default class TableRowElement extends HTMLElement {
          if(element) {
             let val = newValue ? newValue : "";
             element.innerHTML = val;
-            element.title = val;
          }
       }
    }
