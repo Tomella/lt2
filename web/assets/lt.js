@@ -3,6 +3,7 @@ import SessionElement from "../components/lt-session.js";
 import ThemeToggleElement from "../components/lt-theme-toggle.js";
 
 import config from "./config.js";
+import { LapHistoryTracker } from "./lap-history.js";
 
 const urlSearchParams = new URLSearchParams(window.location.search);
 
@@ -10,6 +11,7 @@ let id = urlSearchParams.get("id");
 id = id ? id : config.defaultId;
 
 let lastUpdate = 0;
+const lapHistory = new LapHistoryTracker();
 
 polster();
 let content = document.querySelector("#content");
@@ -40,6 +42,9 @@ async function polster() {
    setTimeout(polster, polPeriods[polPeriodIndex]);
    let head = data.head;
    let riders = data.rider;
+   if (!head || !riders) {
+      return;
+   }
    Object.values(riders).forEach((rider) => {
       let nation = rider.rider_nation;
       rider.country = config.countryLiteral[nation] ? config.countryLiteral[nation] : nation;
@@ -48,6 +53,10 @@ async function polster() {
 
    if (str != lastUpdate) {
       lastUpdate = str;
+      lapHistory.update(data);
+      Object.values(riders).forEach((rider) => {
+         rider.lap_history = JSON.stringify(lapHistory.getHistory(rider));
+      });
       document.querySelector("#background").style["background-image"] = "url(" + head.calendar_event_track + ")";
 
       let headElement = document.querySelector("lt-head");

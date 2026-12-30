@@ -1,4 +1,5 @@
 import config from "../assets/config.js"
+import { LAP_HISTORY_ATTRIBUTES, updateRowLapHistory } from "./lt-lap-history.js";
 
 const template = document.createElement('template');
 
@@ -32,6 +33,11 @@ td {
 
 .name_container {
    width: 18em;
+}
+
+.history_cell {
+   width: auto;
+   white-space: nowrap;
 }
 
 @media only screen and (max-width: 800px) {
@@ -72,12 +78,13 @@ td {
 <td class="fixed-width num last_lap_time"></td>
 <td class="fixed-width num last_lap"></td>
 <td style="text-align: center;" class="status_name"></td>
+<td class="history_cell"><lt-lap-history></lt-lap-history></td>
 `; 
 
 export default class RaceRowElement extends HTMLElement {
    static get observedAttributes() { return ['position', 'rider_number', 'rider_name', 'rider_surname', 
          'country', 'team_name', 'bike_name', 'num_lap', 'on_pit', 
-         'number', 'lap_time', 'gap_first', 'gap_prev', 'last_lap_time', 'last_lap', 'status_name', 'color', 'text_color']; }
+         'number', 'lap_time', 'gap_first', 'gap_prev', 'last_lap_time', 'last_lap', 'status_name', 'color', 'text_color', ...LAP_HISTORY_ATTRIBUTES]; }
 
    $(selector) {
       return this.shadowRoot && this.shadowRoot.querySelector(selector);
@@ -159,6 +166,10 @@ export default class RaceRowElement extends HTMLElement {
    }
    
    attributeChangedCallback(attr, oldValue, newValue) {
+      if(LAP_HISTORY_ATTRIBUTES.includes(attr)) {
+         updateRowLapHistory(this, attr, newValue);
+         return;
+      }
       if(this["_" + attr]) {
          this["_" + attr](newValue);
       } else if(oldValue != newValue) {
